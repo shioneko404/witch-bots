@@ -1,0 +1,47 @@
+[submodule "蕾雅-入群歡迎"]
+	path = 蕾雅-入群歡迎
+	url = https://github.com/shioneko404/rea-welcome-bot.git
+[submodule "米莉亞-身分組面板"]
+	path = 米莉亞-身分組面板
+	url = https://github.com/shioneko404/miria-role-panel-bot.git
+[submodule "亞里沙-聊天等級"]
+	path = 亞里沙-聊天等級
+	url = https://github.com/shioneko404/arisa-level-bot.git
+[submodule "可可-人數看板"]
+	path = 可可-人數看板
+	url = https://github.com/shioneko404/coco-member-count-bot.git
+[submodule "漢娜-語音包廂"]
+	path = 漢娜-語音包廂
+	url = https://github.com/shioneko404/hanna-voice-room-bot.git
+[submodule "安安-素描本"]
+	path = 安安-素描本
+	url = https://github.com/shioneko404/anan-sketchbook-bot.git
+[submodule "諾亞-連結預覽"]
+	path = 諾亞-連結預覽
+	url = https://github.com/canaria3406/ermiana.git
+[submodule "雪莉-AI偵探"]
+	path = 雪莉-AI偵探
+	url = https://github.com/shioneko404/sherry-ai-bot.git
+	branch = sherry
+[submodule "奈葉香-天氣預報"]
+	path = 奈葉香-天氣預報
+	url = https://github.com/shioneko404/nanoka-weather-bot.git
+[submodule "艾瑪-櫻花樹"]
+	path = 艾瑪-櫻花樹
+	url = https://github.com/shioneko404/emma-sakura-bot.git
+[submodule "希羅-伺服器備份"]
+	path = 希羅-伺服器備份
+	url = https://github.com/shioneko404/hiro-backup-bot.git
+[submodule "梅露露-機器人守護"]
+	path = 梅露露-機器人守護
+	url = https://github.com/shioneko404/meruru-watchdog-bot.git
+[submodule "瑪格-音樂"]
+	path = 瑪格-音樂
+	url = https://github.com/shioneko404/margo-music-bot.git
+	branch = margo
+[submodule "看守-連結巡邏"]
+	path = 看守-連結巡邏
+	url = https://github.com/shioneko404/guard-link-patrol-bot.git
+[submodule "典獄長-使用說明"]
+	path = 典獄長-使用說明
+	url = https://github.com/shioneko404/warden-guide-bot.git
