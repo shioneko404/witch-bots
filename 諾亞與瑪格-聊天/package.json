@@ -1,0 +1,15 @@
+{
+  "name": "witch-chat-extra",
+  "version": "1.0.0",
+  "private": true,
+  "description": "讓諾亞和瑪格也能聊天：用同一個 bot token 另外開一條連線，只負責魔女聊天",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js"
+  },
+  "dependencies": {
+    "discord.js": "^14.15.3",
+    "dotenv": "^16.4.5",
+    "redis": "^4.7.1"
+  }
+}
