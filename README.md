@@ -8,7 +8,7 @@
 
 | 資料夾 | 角色 | 負責什麼 | 需要開的特殊權限（Intent） |
 |---|---|---|---|
-| [蕾雅-入群歡迎](https://github.com/shioneko404/rea-welcome-bot) | 🎭 蓮見蕾雅 | 新成員加入時發歡迎詞，引導去看公告、領身分組 | Server Members |
+| [蕾雅-入群歡迎](https://github.com/shioneko404/rea-welcome-bot) | 🎭 蓮見蕾雅 | 新成員加入時發歡迎詞，引導去看公告、領身分組；可開退出通知 | Server Members |
 | [米莉亞-身分組面板](https://github.com/shioneko404/miria-role-panel-bot) | 🍄 佐伯米莉亞 | 按按鈕自助領取身分組 | 不用 |
 | [亞里沙-聊天等級](https://github.com/shioneko404/arisa-level-bot) | 🔥 紫藤亞里沙 | 聊天累積「火力」升級、排行榜 | 不用 |
 | [可可-人數看板](https://github.com/shioneko404/coco-member-count-bot) | 🟢 澤渡可可 | 把線上人數、語音人數、成員總數掛在頻道列表上 | 不用 |
