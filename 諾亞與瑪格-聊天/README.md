@@ -4,6 +4,8 @@
 
 這兩隻的本體是別人寫的開源專案，不方便直接改，所以這個程式用**同一個 bot token** 另外開一條連線，只負責聊天。本體的功能完全不動；這個程式掛了也只是不能聊天而已。
 
+只會聊天的 **月代雪**（大魔女）也住在這裡，用她自己的 bot token。她本身就是最大的劇透，所以**只在劇透模式的伺服器／頻道說話**（`chat/config.json` 的 `spoilerOnly`）；其他地方被 @ 時只會回一句固定台詞（同一個頻道隔 10 分鐘才回一次）。
+
 ## 怎麼運作
 
 - 有人 @諾亞（或 @瑪格）、或回覆她們的訊息時，用 Gemini 以角色的口吻回話。聊天的規則、每日上限、白名單跟其他魔女一樣，見 [希羅的說明](https://github.com/shioneko404/hiro-backup-bot#聊天選用)。
@@ -18,9 +20,10 @@
 - token 直接讀本體的設定檔，不用另外再填一次：
   - 諾亞：`NOA_ENV_FILE`（ermiana 的 `.env`，讀裡面的 `DISCORD_TOKEN`）
   - 瑪格：`MARGO_CONFIG_FILE`（音樂 bot 的 `config.txt`，讀裡面的 `token = "..."`）
-  - 只想開其中一隻，就填 `WITCH_CHAT_ONLY=noa` 或 `WITCH_CHAT_ONLY=margo`。
+  - 月代雪：`YUKI_TOKEN`（她沒有本體，token 直接填在這個程式的 `.env`；不填就不開她）
+  - 只想開其中幾隻，就填 `WITCH_CHAT_ONLY=noa`、`WITCH_CHAT_ONLY=margo,yuki` 這樣。
 - 聊天的設定（Gemini 金鑰等）跟其他魔女一樣，看 `.env.example`。
-- 兩隻的 Developer Portal 都要打開 **Message Content Intent**。
+- 每一隻的 Developer Portal 都要打開 **Message Content Intent**。
 - **要跟本體放在同一台主機**：如果你有用梅露露看守，她是看「在不在線」判斷機器人活著沒；放在別台的話，本體掛了這條連線還在，會讓她以為一切正常。
 
 ## 授權

@@ -15,7 +15,7 @@
 | [漢娜-語音包廂](https://github.com/shioneko404/hanna-voice-room-bot) | 🫖 遠野漢娜 | 加入入口語音頻道就開一間專屬包廂 | 不用 |
 | [瑪格-音樂](https://github.com/shioneko404/margo-music-bot) | 🎵 寶生瑪格 | 在語音頻道播音樂（Java） | 不用 |
 | [安安-素描本](https://github.com/shioneko404/anan-sketchbook-bot) | 📓 夏目安安 | 把文字畫在素描本上、產生遊戲對話框圖 | 不用 |
-| [諾亞-連結預覽](https://github.com/canaria3406/ermiana) | 🖼️ 城崎諾亞 | 補完整的網址預覽（就是原版 ermiana，沒有修改） | Message Content |
+| [諾亞-連結預覽](https://github.com/canaria3406/ermiana) | 🖼️ 城崎諾亞 | 補完整的網址預覽（原版 ermiana，加了一個本機修改：訊息右鍵「補上預覽」，見 [patches](patches/諾亞-補上預覽.patch)） | Message Content |
 | [雪莉-AI 偵探](https://github.com/shioneko404/sherry-ai-bot) | 🔎 橘雪莉 | @她 就上網查資料回答（Python） | Message Content |
 | [奈葉香-天氣預報](https://github.com/shioneko404/nanoka-weather-bot) | 🌤️ 黑部奈葉香 | 每天發台灣天氣預報、颱風警報、查成員加入紀錄 | Server Members |
 | [艾瑪-櫻花樹](https://github.com/shioneko404/emma-sakura-bot) | 🌸 櫻羽艾瑪 | 大家每天來聊天，伺服器的櫻花樹就會長大 | 不用 |
@@ -24,7 +24,7 @@
 | [看守-連結巡邏](https://github.com/shioneko404/guard-link-patrol-bot) | ⛓️ 看守 | 刪掉惡意連結、警告，滿三次踢出 | Message Content |
 | [典獄長-使用說明](https://github.com/shioneko404/warden-guide-bot) | 🗝️ 典獄長 | 用 `/guide` 查每位魔女的使用說明 | 不用 |
 
-**聊天（選用）**：除了看守和雪莉（雪莉本來就會聊），每隻魔女都可以填 Gemini API 金鑰開聊天，被 @ 或被回覆時用原作的口吻回話；開了聊天就要再打開 Message Content Intent。詳細看 [希羅的說明](https://github.com/shioneko404/hiro-backup-bot#聊天選用)。諾亞和瑪格的本體是別人的專案，聊天由 [諾亞與瑪格-聊天](諾亞與瑪格-聊天) 這個資料夾的小程式負責。
+**聊天（選用）**：除了看守和雪莉（雪莉本來就會聊），每隻魔女都可以填 Gemini API 金鑰開聊天，被 @ 或被回覆時用原作的口吻回話；開了聊天就要再打開 Message Content Intent。詳細看 [希羅的說明](https://github.com/shioneko404/hiro-backup-bot#聊天選用)。諾亞和瑪格的本體是別人的專案，聊天由 [諾亞與瑪格-聊天](諾亞與瑪格-聊天) 這個資料夾的小程式負責；只會聊天的月代雪（大魔女，只在劇透模式說話）也在那裡。
 
 瑪格（Java）和雪莉（Python）的架設方式不一樣，請直接看她們自己的說明；諾亞請看原作者的說明。其他 12 隻都是 Node.js，架設方式一樣，照下面的共通教學就好。
 

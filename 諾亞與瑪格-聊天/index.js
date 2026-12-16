@@ -3,6 +3,7 @@
 // 魔女聊天的「外掛」程序：諾亞（連結預覽）和瑪格（點歌台）原本的程式是別人寫的開源專案，
 // 不方便直接改，所以這裡用同一個 bot token 另外開一條連線，只負責聊天。
 // 兩隻原本的功能完全不動；這支程式掛了也只是不能聊天而已。
+// 只會聊天的月代雪（大魔女）也住在這裡，用她自己的 bot token。
 //
 // 注意：要跟原本的 bot 放在同一台主機（梅露露看「在不在線」判斷主機活著沒，
 // 放在別台的話，原本的 bot 掛了這條連線還在，會讓她以為一切正常）。
@@ -54,12 +55,18 @@ function isMargoCommand(message, client) {
 const characters = [
   {
     key: 'noa',
-    token: () => tokenFromEnv(process.env.NOA_ENV_FILE),
+    token: () => tokenFromEnv(process.env.NOA_ENV_FILE || '/home/bot/noa-bot/.env'),
   },
   {
     key: 'margo',
-    token: () => tokenFromHocon(process.env.MARGO_CONFIG_FILE),
+    token: () => tokenFromHocon(process.env.MARGO_CONFIG_FILE || '/home/bot/margo-nvc/config.txt'),
     skip: isMargoCommand,
+  },
+  {
+    // 月代雪（大魔女）只有聊天、沒有原本的 bot，token 直接填在這支程式的 .env（YUKI_TOKEN）。
+    // 她是最大的劇透，所以只在劇透模式的伺服器／頻道聊天（chat/config.json 的 spoilerOnly）
+    key: 'yuki',
+    token: () => (process.env.YUKI_TOKEN || '').trim() || null,
   },
 ];
 

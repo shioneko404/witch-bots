@@ -1,0 +1,155 @@
+--- a/src/discord/commands.js	2026-12-04 19:05:44.000000000 +0800
++++ b/src/discord/commands.js	2026-12-16 20:35:44.549399472 +0800
+@@ -15,6 +15,8 @@
+ export const INFO_COMMAND_NAME = 'info';
+ export const CHECK_COMMAND_NAME = 'check';
+ export const FIX_COMMAND_NAME = 'fix';
++// 本機修改：對原本沒出現預覽的訊息按右鍵補上預覽（回覆那則訊息）
++export const FIX_PREVIEW_COMMAND_NAME = 'fixPreview';
+ 
+ const COMMAND_DESCRIPTION_LOCALIZATIONS = Object.freeze({
+   [BAN_PREVIEW_COMMAND_NAME]: translations(
+@@ -115,6 +117,13 @@
+   'ロボメセを削除',
+ );
+ 
++export const FIX_PREVIEW_NAME_LOCALIZATIONS = translations(
++  'Show Preview',
++  '補上預覽',
++  '补上预览',
++  'プレビューを表示',
++);
++
+ export function buildApplicationCommands() {
+   return [
+     new SlashCommandBuilder()
+@@ -193,6 +202,13 @@
+       .setType(ApplicationCommandType.Message)
+       .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
+       .setContexts(InteractionContextType.Guild)
++      .toJSON(),
++    new ContextMenuCommandBuilder()
++      .setName(FIX_PREVIEW_COMMAND_NAME)
++      .setNameLocalizations(FIX_PREVIEW_NAME_LOCALIZATIONS)
++      .setType(ApplicationCommandType.Message)
++      .setIntegrationTypes(ApplicationIntegrationType.GuildInstall)
++      .setContexts(InteractionContextType.Guild)
+       .toJSON(),
+   ];
+ }
+--- a/src/discord/interaction-handler.js	2026-12-04 19:05:44.000000000 +0800
++++ b/src/discord/interaction-handler.js	2026-12-16 20:35:44.550399472 +0800
+@@ -8,6 +8,7 @@
+   BAN_PREVIEW_COMMAND_NAME,
+   CHECK_COMMAND_NAME,
+   FIX_COMMAND_NAME,
++  FIX_PREVIEW_COMMAND_NAME,
+   INFO_COMMAND_NAME,
+   PREVIEW_PROVIDER_CHOICES,
+   REMOVE_MESSAGE_COMMAND_NAME,
+@@ -421,6 +422,55 @@
+   }, preview, { twitterStyle: 'default' });
+ }
+ 
++// 本機修改：訊息右鍵「補上預覽」——原本那則訊息沒出現預覽時，回覆那則訊息補上
++function linkIsSpoiler(content, index) {
++  for (const match of content.matchAll(/\|\|[\s\S]*?\|\|/g)) {
++    if (index >= match.index && index < match.index + match[0].length) return true;
++  }
++  return false;
++}
++
++async function handleFixPreview(interaction, { previewService, renderer, guildSettings }) {
++  if (!previewService || !renderer) throw new Error('Preview service or renderer is unavailable');
++  const ephemeral = (key) => interaction.reply({
++    content: localizeInteraction(key, interaction.locale),
++    flags: MessageFlags.Ephemeral,
++  });
++  const target = interaction.targetMessage;
++  const content = target?.content ?? '';
++  const candidate = previewService.match(content);
++  if (!candidate) return ephemeral('fix.unsupported');
++
++  const channel = target.channel ?? await interaction.client.channels.fetch(target.channelId).catch(() => null);
++  const sendPermission = channel?.isThread?.()
++    ? PermissionFlagsBits.SendMessagesInThreads
++    : PermissionFlagsBits.SendMessages;
++  if (!channel?.permissionsFor?.(interaction.client.user)?.has([
++    PermissionFlagsBits.ViewChannel,
++    sendPermission,
++    PermissionFlagsBits.EmbedLinks,
++    PermissionFlagsBits.ReadMessageHistory,
++  ])) return ephemeral('fixPreview.noPermission');
++
++  let settings = { disabled: false, twitterStyle: 'default' };
++  if (guildSettings && interaction.guildId) {
++    settings = await guildSettings.getPreviewSettings(interaction.guildId, candidate.provider.id);
++  }
++  if (settings.disabled) return ephemeral('fixPreview.disabled');
++
++  await interaction.deferReply({ flags: MessageFlags.Ephemeral });
++  const preview = await previewService.resolve(candidate);
++  if (!preview) {
++    await interaction.editReply({ content: localizeInteraction('fix.noPreview', interaction.locale) });
++    return;
++  }
++  await renderer.send(target, preview, {
++    spoiler: linkIsSpoiler(content, candidate.index),
++    twitterStyle: candidate.provider.id === 'twitter' ? settings.twitterStyle : 'default',
++  });
++  await interaction.editReply({ content: localizeInteraction('fixPreview.success', interaction.locale) });
++}
++
+ const CHAT_INPUT_COMMANDS = new Map([
+   [BAN_PREVIEW_COMMAND_NAME, { administrator: true, run: handleBanPreview }],
+   [TWITTER_STYLE_COMMAND_NAME, { administrator: true, run: handleTwitterStyle }],
+@@ -443,7 +493,11 @@
+         if (command.administrator && !await requireGuildAdministrator(interaction, logger)) return;
+         await command.run(interaction, { guildSettings, previewService, renderer, logger });
+       } else if (interaction.isMessageContextMenuCommand()) {
+-        await handleRemoveMessage(interaction, logger);
++        if (interaction.commandName === FIX_PREVIEW_COMMAND_NAME) {
++          await handleFixPreview(interaction, { previewService, renderer, guildSettings, logger });
++        } else {
++          await handleRemoveMessage(interaction, logger);
++        }
+       }
+     } catch (error) {
+       logger?.error({
+@@ -453,7 +507,8 @@
+         guildId: interaction.guildId,
+       }, 'interaction handling failed');
+       const errorMessage = localizeInteraction('common.unexpectedError', interaction.locale);
+-      if ((isAdministratorCommand(interaction) || interaction.commandName === FIX_COMMAND_NAME)
++      if ((isAdministratorCommand(interaction) || interaction.commandName === FIX_COMMAND_NAME
++        || interaction.commandName === FIX_PREVIEW_COMMAND_NAME)
+         && interaction.deferred && !interaction.replied) {
+         await interaction.editReply({ content: errorMessage }).catch((responseError) => {
+           logger?.warn({ err: responseError, interactionId: interaction.id }, 'could not edit interaction error reply');
+--- a/src/discord/interaction-i18n.js	2026-12-04 19:05:44.000000000 +0800
++++ b/src/discord/interaction-i18n.js	2026-12-16 20:35:44.550399472 +0800
+@@ -155,6 +155,24 @@
+     '目前无法生成此链接的预览。',
+     '現在このリンクのプレビューを生成できません。',
+   ),
++  'fixPreview.success': translations(
++    'The preview has been added below the message.',
++    '已經在那則訊息下面補上預覽。',
++    '已经在那条消息下面补上预览。',
++    'メッセージの下にプレビューを追加しました。',
++  ),
++  'fixPreview.disabled': translations(
++    'Previews for this website are disabled in this server.',
++    '這個網站的預覽在此伺服器被關閉了。',
++    '此网站的预览在本服务器已被关闭。',
++    'このサーバーではこのサイトのプレビューが無効になっています。',
++  ),
++  'fixPreview.noPermission': translations(
++    'I cannot send previews in that channel (missing permissions).',
++    '我沒有在那個頻道發送預覽的權限。',
++    '我没有在那个频道发送预览的权限。',
++    'そのチャンネルでプレビューを送信する権限がありません。',
++  ),
+   'pagination.unavailable': translations(
+     'An unexpected error occurred.',
+     '發生預期之外的錯誤。',
