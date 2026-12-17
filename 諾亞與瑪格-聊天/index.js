@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { Client, GatewayIntentBits } = require('discord.js');
 const { createWitchChat } = require('./lib/witchChat');
+const { TALK_COMMAND, handleTalkCommand } = require('./talkCommand');
 
 // token 直接讀原本 bot 的設定檔，不另外複製一份
 function read(file) {
@@ -64,9 +65,11 @@ const characters = [
   },
   {
     // 月代雪（大魔女）只有聊天、沒有原本的 bot，token 直接填在這支程式的 .env（YUKI_TOKEN）。
-    // 她是最大的劇透，所以只在劇透模式的伺服器／頻道聊天（chat/config.json 的 spoilerOnly）
+    // 她只在 /說話頻道 名單上的頻道聊天，其他頻道完全不回應；名單上的頻道一律當成劇透模式
+    // （chat/config.json 的 channelList＋spoilerOnly）
     key: 'yuki',
     token: () => (process.env.YUKI_TOKEN || '').trim() || null,
+    talkCommand: true,
   },
 ];
 
@@ -88,6 +91,18 @@ for (const c of characters) {
     chat.handle(message);
   });
   client.once('clientReady', () => console.log(`[${c.key}] 已登入：${client.user.tag}`));
+  if (c.talkCommand) {
+    // 這隻沒有原本的 bot，指令由這裡註冊（會蓋掉這個應用程式原本的全域指令）
+    client.once('clientReady', () => {
+      client.application.commands.set([TALK_COMMAND])
+        .then(() => console.log(`[${c.key}] 已註冊 /說話頻道`))
+        .catch((err) => console.error(`[${c.key}] 指令註冊失敗：`, err.message));
+    });
+    client.on('interactionCreate', (interaction) => {
+      handleTalkCommand(interaction, chat, { ownerId: process.env.WITCH_CHAT_OWNER_ID })
+        .catch((err) => console.error(`[${c.key}] 指令錯誤：`, err.message));
+    });
+  }
   client.on('error', (err) => console.error(`[${c.key}] 連線錯誤：`, err.message));
   client.login(token).catch((err) => console.error(`[${c.key}] 登入失敗：`, err.message));
 }

@@ -9,5 +9,6 @@
   "shortRate": 0.35,
   "longRate": 0.15,
   "emojiRate": 0,
-  "spoilerOnly": true
+  "spoilerOnly": true,
+  "channelList": true
 }
