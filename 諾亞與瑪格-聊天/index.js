@@ -15,6 +15,7 @@ const fs = require('fs');
 const path = require('path');
 const { Client, GatewayIntentBits } = require('discord.js');
 const { createWitchChat } = require('./lib/witchChat');
+const { login } = require('./lib/login');
 const { TALK_COMMAND, handleTalkCommand } = require('./talkCommand');
 
 // token 直接讀原本 bot 的設定檔，不另外複製一份
@@ -104,5 +105,5 @@ for (const c of characters) {
     });
   }
   client.on('error', (err) => console.error(`[${c.key}] 連線錯誤：`, err.message));
-  client.login(token).catch((err) => console.error(`[${c.key}] 登入失敗：`, err.message));
+  login(client, token, `[${c.key}] `);
 }
